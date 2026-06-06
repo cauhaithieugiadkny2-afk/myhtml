@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Máy tính cộng số</title>
+<style>
+  body { font-family: sans-serif; background: #f5f5f5; display: flex;
+         justify-content: center; padding: 40px 16px; }
+  .wrap { max-width: 400px; width: 100%; }
+  .display { background: #fff; border: 1px solid #ddd; border-radius: 12px;
+             padding: 16px; margin-bottom: 16px; min-height: 80px; }
+  .expression { font-size: 13px; color: #888; font-family: monospace;
+                min-height: 20px; word-break: break-all; }
+  .current { font-size: 28px; font-weight: 500; color: #111;
+             font-family: monospace; margin-top: 8px; }
+  .result { font-size: 32px; font-weight: 500; color: #22c55e;
+            font-family: monospace; margin-top: 8px; }
+  input { width: 100%; padding: 12px 16px; font-size: 18px;
+          font-family: monospace; border: 1px solid #ccc;
+          border-radius: 8px; box-sizing: border-box; outline: none; }
+  input:focus { border-color: #888; }
+  .hint { font-size: 12px; color: #aaa; margin-top: 10px; }
+  .reset { margin-top: 14px; padding: 8px 18px; border-radius: 8px;
+           border: 1px solid #ddd; background: #f0f0f0;
+           color: #666; cursor: pointer; font-size: 13px; }
+  .reset:hover { background: #e0e0e0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="display">
+    <div class="expression" id="expr">—</div>
+    <div class="current" id="current"></div>
+  </div>
+  <input type="text" id="inp" placeholder="Nhập số rồi Enter..." autofocus>
+  <div class="hint">Nhập số → Enter để thêm | Gõ / để ra tổng | Gõ reset để làm lại</div>
+  <button class="reset" onclick="resetAll()">Reset</button>
+</div>
+
+<script>
+  const inp    = document.getElementById('inp');
+  const exprEl = document.getElementById('expr');
+  const currEl = document.getElementById('current');
+
+  let numbers  = [];
+  let total    = 0;
+
+  function updateDisplay() {
+    if (numbers.length === 0) {
+      exprEl.textContent = '—';
+      currEl.textContent = '';
+      currEl.className   = 'current';
+    } else {
+      exprEl.textContent = numbers.join(' + ');
+      currEl.textContent = '';
+      currEl.className   = 'current';
+    }
+  }
+
+  function showResult() {
+    exprEl.textContent = numbers.join(' + ') + ' =';
+    currEl.textContent = total;
+    currEl.className   = 'result';
+  }
+
+  function resetAll() {
+    numbers   = [];
+    total     = 0;
+    inp.value = '';
+    updateDisplay();
+    inp.focus();
+  }
+
+  inp.addEventListener('keydown', e => {
+    const val = inp.value.trim();
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (val === '' || val === '/') return;
+
+      if (val.toLowerCase() === 'reset') {
+        resetAll(); return;
+      }
+
+      const num = parseFloat(val);
+      if (isNaN(num)) {
+        inp.style.borderColor = 'red';
+        setTimeout(() => inp.style.borderColor = '', 800);
+        inp.value = '';
+        return;
+      }
+
+      numbers.push(num);
+      total += num;
+      inp.value = '';
+      updateDisplay();
+      inp.style.borderColor = '';
+    }
+  });
+
+  inp.addEventListener('input', () => {
+    if (inp.value.includes('/')) {
+      if (numbers.length > 0) showResult();
+      inp.value = '';
+    }
+  });
+
+  updateDisplay();
+</script>
+</body>
+</html>
